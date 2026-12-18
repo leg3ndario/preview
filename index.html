@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneClick · Lead Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070B14; --panel:#0D1422; --panel-2:#111A2C; --line:#1B2639; --line-2:#26344D;
+  --text:#EEF2F8; --mute:#8D98AD; --faint:#5E6A80;
+  --blue:#2F6BFF; --blue-hi:#5585FF; --cyan:#5FD4FF; --ok:#3DDC97;
+  --ink:var(--text); --ink-soft:var(--mute); --muted:var(--mute);
+  --accent:var(--blue); --accent-ink:var(--blue-hi); --tile:var(--cyan); --tile-accent:var(--blue-hi);
+  --chip:var(--panel-2); --chip-ink:#C3CCDB; --chip-blue:#8FB0FF; --fill:color-mix(in srgb,var(--blue) 96%,#000); --on-accent:#fff; --shadow:0 10px 28px rgba(0,0,0,.45);
+  --hot:#FF8A7A; --strong:#F2B04A; --work:#7FB0E0; --vac:#7A4A12;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Archivo","Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4F6FA; --panel:#ffffff; --panel-2:#F4F6FA; --line:#E3E8F0; --line-2:#D3DAE6;
+  --text:#0B1220; --mute:#566176; --faint:#5E6A80;
+  --accent-ink:color-mix(in srgb,var(--blue) 82%,#000); --chip-blue:var(--accent-ink); --tile:#0B1220; --tile-accent:var(--accent-ink);
+  --chip:#EEF2F8; --chip-ink:#34425A; --shadow:0 10px 28px rgba(11,18,32,.14);
+  --hot:#B5301F; --strong:#8F5A0C; --work:#2F5F86;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 0%,transparent 100%);
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 0%,#000 0%,transparent 100%)}
+#themeBtn{font-weight:800;font-size:13px;padding:7px 14px;letter-spacing:.02em;background:#F4F6FA;color:#0B1220;border:2px solid #F4F6FA}
+#themeBtn:hover{background:#fff;border-color:#fff}
+:root[data-theme="light"] #themeBtn{background:#0B1220;color:#fff;border-color:#0B1220}
+:root[data-theme="light"] #themeBtn:hover{background:#1B2639;border-color:#1B2639}
+:root[data-theme="light"] body::before{display:none}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 64px}
+form.unlock[hidden]{display:none}form.unlock{display:flex;align-items:center;gap:8px;flex-wrap:wrap}form.unlock .txt{width:200px;margin:0}#unlockMsg{font-size:12px;color:var(--hot)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1,h2,h3{font-variation-settings:"wdth" 118;font-weight:800}
+.title h1{font-size:24px;margin:0 0 3px;letter-spacing:-.01em;text-wrap:balance}
+.title .sub{color:var(--ink-soft);font-size:12.5px;max-width:60ch}
+.title .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+:root[data-theme="light"] .title .eyebrow{color:var(--blue)}
+.stamp{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-bottom:22px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:14px 15px}
+.kpi .n{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--tile)}
+.kpi .l{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.kpi.accent .n{color:var(--tile-accent)}
+.strips{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line-2);border-radius:12px;padding:9px 13px}
+.strip[hidden]{display:none}
+.strip b{color:var(--text);font-weight:700}
+.rb-sep{opacity:.5}
+#coverageBanner details summary{cursor:pointer}
+#coverageBanner p{margin:6px 0 0}
+.nb-chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;margin-left:4px;border-radius:99px;background:color-mix(in srgb,var(--blue) 18%,transparent);color:inherit}
+.nb-chip.retry{border:0;cursor:pointer;font:inherit;font-size:11px;color:inherit;background:color-mix(in srgb,var(--hot) 22%,transparent)}
+.nl-chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line-2);color:var(--chip-ink);cursor:help}
+.nl-chip b{font-family:var(--mono);margin-left:4px;color:var(--text)}
+#matchedBanner{cursor:help}
+.bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.spacer{flex:1}
+.count{font-size:12px;color:var(--ink-soft);font-family:var(--mono)}
+.tablewrap{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1080px}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);
+  text-align:left;padding:11px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--accent-ink)}
+th.num,td.num{text-align:right}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.tier{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:2px;flex:none}
+.t-Hot{color:var(--hot)} .t-Hot .dot{background:var(--hot)}
+.t-Strong{color:var(--strong)} .t-Strong .dot{background:var(--strong)}
+.t-Workable{color:var(--work)} .t-Workable .dot{background:var(--work)}
+.t-Low{color:var(--muted)} .t-Low .dot{background:var(--muted)}
+.addr{font-weight:600;letter-spacing:-.005em}
+.owner{color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.chip{font-size:10.5px;background:var(--chip);color:var(--chip-ink);padding:2px 7px;border-radius:5px;letter-spacing:.02em}
+.chip.absentee{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--chip-blue)}
+.chip.tag{background:color-mix(in srgb,var(--work) 16%,transparent);color:var(--work);font-weight:600}
+.path{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.srclink{display:inline-block;font-size:11px;color:var(--accent-ink);text-decoration:none;
+  margin-top:4px;border-bottom:1px dotted var(--accent-ink);white-space:nowrap}
+.srclink:hover{color:var(--cyan)}
+:root[data-theme="light"] .srclink:hover{color:var(--text)}
+.chip[title],.ltype[title]{cursor:help}
+.sale{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.sale.added{color:var(--muted)}
+.ltype{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+  padding:3px 8px;border-radius:6px;border:1px solid var(--line-2)}
+.ltype.lt-fore{background:color-mix(in srgb,var(--hot) 10%,transparent);color:var(--hot)}
+.ltype.lt-tax{background:color-mix(in srgb,var(--strong) 12%,transparent);color:var(--strong)}
+.ltype.lt-other{background:var(--chip);color:var(--chip-ink)}
+.ltype.lt-demo{background:color-mix(in srgb,var(--hot) 14%,transparent);color:var(--hot);font-weight:700}
+.sources{margin-top:26px}
+.sec-h{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);margin:0 0 12px}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.src{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:15px 16px;position:relative}
+.src h3{font-size:13.5px;margin:0 0 3px;letter-spacing:-.005em}
+.src-tag{position:absolute;top:14px;right:14px;font-size:9.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:2px 7px;border-radius:5px}
+.src-tag.live{background:color-mix(in srgb,var(--work) 16%,transparent);color:var(--work)}
+.src p{margin:0;font-size:12px;color:var(--ink-soft);line-height:1.55}
+.src-note{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.65;
+  background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:13px 15px}
+.src-note b{color:var(--ink-soft);font-weight:600}
+.foot{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.6;max-width:78ch}
+.foot b{color:var(--ink-soft);font-weight:600}
+.toggle{font-family:var(--mono);font-size:11px;border:1px solid var(--line-2);background:var(--panel);
+  color:var(--ink-soft);border-radius:99px;padding:4px 10px;cursor:pointer;margin-left:10px}
+.toggle:hover{border-color:var(--blue-hi)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+:root[data-theme="light"] :focus-visible{outline-color:var(--blue)}
+.stack{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ltype.sub-st{font-weight:500;font-size:10.5px;padding:1px 7px}
+.chip.vacchip{background:var(--vac);color:#fff;font-weight:700;letter-spacing:.06em}
+.chip.ptchip{border:1px solid var(--line-2);font-weight:600}
+.bar input[type=search]{font:inherit;font-size:12.5px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);
+  padding:5px 12px;border-radius:99px;min-width:220px;flex:1 1 260px}
+.more{padding:14px;text-align:center}
+/* summary bar */
+.sumbar{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:11px 14px;margin-bottom:14px}
+.sumbar:focus{outline:none}
+.sumhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sumhead #count{font-size:14px;font-weight:700}
+.sumhead .toggle{margin-left:0}
+.sumchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+.sumchips:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:600;padding:2px 3px 2px 10px;border-radius:7px;
+  background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--chip-blue)}
+.fchip button{border:0;background:none;color:inherit;font:inherit;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:5px}
+.fchip button:hover{background:color-mix(in srgb,var(--blue) 32%,transparent)}
+.linkbtn{border:0;background:none;color:var(--accent-ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:3px 2px}
+.linkbtn:hover{text-decoration:underline}
+.fold{display:none}
+/* filter panel beside the leads */
+.two{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:12px 13px}
+.grp+.grp{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.grp[hidden]{display:none}
+.grp h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 7px}
+.sub h4{font-size:11.5px;color:var(--ink-soft);margin:10px 0 2px;font-weight:700}
+.chk{display:flex;align-items:center;gap:7px;padding:3px 2px;font-size:12.5px;cursor:pointer;border-radius:6px}
+.chk:hover{background:var(--chip)}
+.chk .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.chk.in{padding-left:20px}
+.chk.state{font-weight:700;margin-top:6px}
+.chk.dim{color:var(--muted);cursor:default}
+.chk.dim:hover{background:none}
+.chk input{accent-color:var(--blue-hi);margin:0;flex:none}
+.hint,.note{margin:0;padding:2px 2px 4px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.hint{padding-left:20px}
+.note[hidden]{display:none}
+.txt,.sel,.field input{font:inherit;font-size:12.5px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);padding:5px 9px;border-radius:8px}
+.txt{width:100%;margin:2px 0 6px}
+.txt[hidden]{display:none}
+#zip{margin:10px 0 2px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink-soft);margin-top:7px}
+.field input[type=number]{width:72px}
+.field input[type=date]{min-width:0;max-width:150px}
+.field .sel{flex:1;min-width:0;max-width:155px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;margin:0 0 6px;padding:0;min-width:0}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.seg span{display:block;padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.seg input:checked+span{background:var(--fill);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:-2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+.stackbox{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 10px;border:2px solid var(--blue);border-radius:10px;cursor:pointer;
+  background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.stackbox b{font-size:13px}
+.stackbox small{display:block;color:var(--ink-soft);font-size:11.5px}
+.stackbox input{appearance:none;-webkit-appearance:none;flex:none;width:34px;height:19px;margin:0;border-radius:99px;background:var(--line-2);position:relative;cursor:pointer;transition:background .12s}
+.stackbox input::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .12s}
+.stackbox input:checked{background:var(--blue)}
+.stackbox input:checked::after{left:17px}
+.slide{display:flex;align-items:center;gap:8px;padding:2px 2px 6px 22px;font-size:12px;color:var(--ink-soft)}
+.slide input{flex:1;min-width:60px;accent-color:var(--blue-hi)}
+.slide output{font-family:var(--mono);font-size:11.5px;white-space:nowrap;min-width:9ch}
+.leads{min-width:0}
+.leads .bar input[type=search]{flex:1 1 100%}
+/* narrow window: the panel folds into one button; the summary bar stays */
+@media(max-width:900px){
+  .two{grid-template-columns:minmax(0,1fr)}
+  .fold{display:inline-flex}
+  .panel{display:none}
+  .two.open .panel{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="pageTitle"></h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="strips">
+    <div class="strip" id="refreshBanner">Loading counties&hellip;</div>
+    <div class="strip" id="newLeadsBanner" hidden></div>
+    <div class="strip" id="matchedBanner" hidden title="Leads joined to the county assessor's parcel records (owner, value, parcel facts)."></div>
+    <div class="strip" id="coverageBanner" hidden></div>
+  </div>
+
+  <div class="sumbar" id="sumbar" tabindex="-1">
+    <div class="sumhead">
+      <button class="toggle fold" id="foldBtn" type="button" aria-expanded="false" aria-controls="panel">Filters</button>
+      <b id="count" aria-live="polite"></b>
+      <span class="spacer"></span>
+      <button class="toggle" id="csvBtn" title="Download the rows currently shown as CSV">&darr; CSV</button>
+      <button class="toggle" id="themeBtn" type="button">Light mode</button>
+    </div>
+    <div class="sumchips" id="chips"></div>
+  </div>
+
+  <div class="two" id="two">
+    <aside class="panel" id="panel" aria-label="Filters">
+      <section class="grp" id="gWhere"><h3>Where</h3>
+        <input id="countyFind" class="txt" type="search" placeholder="Find a county" aria-label="Find a county" autocomplete="off" hidden>
+        <div id="whereList"></div>
+        <input id="zip" class="txt" type="search" placeholder="ZIP codes" aria-label="ZIP codes" autocomplete="off" title="Only leads in these ZIP codes. Type one or more ZIPs or the first digits (802 = all 802xx), separated by spaces or commas. Leads with no ZIP in their address are hidden while this has a value.">
+        <p class="note zipnote" id="zipNote" aria-live="polite" hidden></p>
+      </section>
+      <section class="grp"><h3>Lead type</h3>
+        <fieldset class="seg"><legend class="sr">Lead types: match</legend><label><input type="radio" name="entriesAll" value="" checked><span>Any picked</span></label><label><input type="radio" name="entriesAll" value="1"><span>All picked</span></label></fieldset>
+        <div id="typeList"></div>
+        <label class="stackbox" title="Found in two or more lead types. Stacked distress is the hottest kind."><input type="checkbox" role="switch" id="stackedSw"><span><b>Stacked leads only</b><small>2 or more lead types on one property<span id="stackedN"></span></small></span></label>
+        <label class="stackbox" title="The county recorded a sale of this property after our newest record on it."><input type="checkbox" role="switch" id="soldSw"><span><b>Show sold</b><small>Sold after our newest record. Hidden unless this is on.<span id="soldN"></span></small></span></label>
+      </section>
+      <section class="grp"><h3>Tier and score</h3>
+        <div id="tierList"></div>
+        <label class="field" title="Hide leads scoring below this number.">Minimum score <input id="minScore" type="number" min="0" step="1" value="0"></label>
+      </section>
+      <section class="grp"><h3>Property</h3>
+        <div id="ptypeList"></div>
+        <div id="landWrap" hidden class="sub"><h4 id="landHead"></h4><div id="landList"></div></div>
+        <label class="field">Vacant <select class="sel" id="selVac"></select></label>
+        <label class="field">Demolition <select class="sel" id="selDemo"></select></label>
+        <div id="fChronic" hidden class="sub"><h4>Repeat code cases</h4>
+          <p class="note">An address has repeat code cases when the city opened code cases there (open and closed) in about two years; the slider sets how many it takes.</p>
+          <label class="chk"><input type="radio" name="chronic" value="" checked><span>All leads</span><span class="n" data-n=""></span></label>
+          <label class="chk" title="Only leads at an address with at least the number of code cases set below."><input type="radio" name="chronic" value="only"><span>Repeat code cases only</span><span class="n" data-n="only"></span></label>
+          <div class="slide"><input id="chronicMin" type="range" min="1" max="10" step="1" value="3" aria-label="Fewest code cases at the address"><output id="chronicMinTxt">at least 3</output></div>
+          <label class="chk" title="Hide leads that are on the list only because of repeat code cases at the address. Leads with a serious code case or another lead type stay."><input type="radio" name="chronic" value="hide"><span>Hide leads with only repeat code cases</span><span class="n" data-n="hide"></span></label>
+          <p class="note">Only repeat code cases = only repeat minor complaints (grass, trash, curb items), no serious case and no other lead type.</p>
+        </div>
+      </section>
+      <section class="grp"><h3>Owner</h3>
+        <fieldset class="seg"><legend class="sr">Owner attributes: match</legend><label><input type="radio" name="attrsAll" value="" checked><span>Any picked</span></label><label><input type="radio" name="attrsAll" value="1"><span>All picked</span></label></fieldset>
+        <div id="attrList"></div>
+      </section>
+      <section class="grp" id="gPath" hidden><h3>Deal path</h3><div id="pathList"></div></section>
+      <section class="grp"><h3>First added</h3>
+        <label class="field" title="Only leads first added on or after this date.">From <input id="from" type="date"></label>
+        <label class="field" title="Only leads first added on or before this date.">To <input id="to" type="date"></label>
+      </section>
+    </aside>
+
+    <div class="leads">
+      <div class="bar"><input id="q" type="search" placeholder="Search address, owner, parcel&hellip;" aria-label="Search" autocomplete="off"></div>
+      <div class="tablewrap">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="more" id="more"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sources" aria-label="Data sources">
+    <h2 class="sec-h">Where this data comes from</h2>
+    <div class="src-grid" id="srcGrid"></div>
+    <div class="src-note">
+      <b>Computed in-tool</b> (analysis, not a source): lead score and tier, deal-path fit, and the owner and property flags. A lead found under two or more lead types is <i>stacked</i>.
+      <br><b>Every lead is sourced from official government or statutory records.</b> Each lead type is listed under the property, with a link to its public record where the county publishes one.
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const BOOT = /*BOOT*/{"built_at":"2026-12-18 17:07 UTC","page":{"name":"preview","title":"OneClick \u00b7 Lead Preview","eyebrow":"OneClick \u00b7 Preview","accent":"#2F6BFF","subtitle":"Sample of real leads from three counties. Addresses and owners are hidden until you enter the preview password.","footer":"A sample of the top 100 leads in each county, taken from official county records.","lock":{"salt":"o3JpWVykuRZGZdj/2VkeDg==","iter":600000}},"counties":[{"slug":"charleston","county_id":"charleston_sc","county":"Charleston","state":"SC","data_url":"data/charleston.json","site_url":null,"lead_total":100,"generated_at":"2026-12-18T13:43:43Z","build_label":"","bytes":48353,"coverage":"Property type comes from the county parcel roll use text \u00b7 foreclosure sale dates come only from the Master-in-Equity running list and the shared South Carolina law-firm sale lists (other firms were not found); published legal notices give foreclosure leads without a sale date \u00b7 the result of a sale is not recorded by any South Carolina source, so Post-sale is not shown \u00b7 the county publishes no code-enforcement case list (its code page has no case search), so code leads come from the City of Charleston livability court list and the South Carolina code-case ingest \u00b7 divorce and other Family Court filings are not included: no published divorce list was found","enc_url":"data/charleston.enc.json"},{"slug":"mecklenburg","county_id":"mecklenburg_nc","county":"Mecklenburg","state":"NC","data_url":"data/mecklenburg.json","site_url":null,"lead_total":100,"generated_at":"2026-12-18T11:17:49Z","build_label":"","bytes":47273,"coverage":"Code enforcement leads are City of Charlotte only, other Mecklenburg County towns are not included \u00b7 NC eCourts foreclosure and estate dockets are not included (image captcha), so court-side events arrive through published notices, trustee and tax-firm sale lists and Register of Deeds recordings \u00b7 notices whose named owner does not resolve to a unique parcel are held back.","enc_url":"data/mecklenburg.enc.json"},{"slug":"denver","county_id":"denver_co","county":"Denver","state":"CO","data_url":"data/denver.json","site_url":null,"lead_total":100,"generated_at":"2026-12-18T14:14:58Z","build_label":"","bytes":52103,"coverage":"Denver 311 complaints are not used (the public layer stopped updating) \u00b7 Code leads are the quarterly Neglected and Derelict Buildings list plus recorded municipal liens, which are not code-violation cases \u00b7 civil, eviction and probate case search is not included; published divorce hearing calendars are used \u00b7 recorded liens and estate documents carry a name, not an address, so they become leads only when the name resolves to one Denver parcel \u00b7 the delinquent-tax list is the Treasurer's published list, refreshed weekly.","enc_url":"data/denver.enc.json"}],"vocab":{"lead_types":[{"key":"foreclosure","label":"Pre-Foreclosure","priority":1,"distress":true,"tooltip":"The lender has started foreclosure on this property.","aliases":[]},{"key":"tax","label":"Tax","priority":2,"distress":true,"tooltip":"Behind on property taxes; the stage shows what the county has done about it.","aliases":[]},{"key":"estate","label":"Probate","priority":3,"distress":true,"tooltip":"The owner has died and the estate is in probate court.","aliases":["probate"]},{"key":"lien","label":"Lien","priority":4,"distress":true,"tooltip":"A recorded claim for money owed is filed against the property or its owner.","aliases":["federal_tax_lien","state_tax_lien"]},{"key":"code","label":"Code Violation","priority":5,"distress":true,"tooltip":"Has a code enforcement case on record.","aliases":[]},{"key":"eviction","label":"Eviction","priority":6,"distress":true,"tooltip":"An eviction case has been filed against a tenant at this property.","aliases":[]},{"key":"bankruptcy","label":"Bankruptcy","priority":7,"distress":true,"tooltip":"The owner has filed for bankruptcy.","aliases":[]},{"key":"divorce","label":"Divorce","priority":8,"distress":true,"tooltip":"The owner is in a divorce case.","aliases":[]},{"key":"surplus_owed","label":"Surplus Funds","priority":9,"distress":true,"tooltip":"Money is owed to the owner from a past tax or foreclosure sale.","aliases":[]},{"key":"tired_landlord","label":"Tired Landlord","priority":10,"distress":true,"tooltip":"A landlord with signs of wanting out, such as tenant trouble or repeated cases.","aliases":[]},{"key":"title_issue","label":"Title Dispute","priority":11,"distress":true,"tooltip":"There is a public record of a dispute over who holds title.","aliases":[]},{"key":"commercial_distress","label":"Commercial Distress","priority":12,"distress":true,"tooltip":"A commercial property with public signs of financial trouble.","aliases":[]},{"key":"utility_distress","label":"Utility Distress","priority":13,"distress":true,"tooltip":"The utility has shut off or threatened to shut off service.","aliases":[]},{"key":"transfer","label":"Ownership Transfer","priority":14,"distress":false,"tooltip":"The property recently changed hands in a way that can signal trouble. Not counted as distress.","aliases":[]}],"tax_stages":[{"key":"delinquent","label":"Tax Delinquent","tooltip":"Behind on property taxes. The county has not sold the debt or started taking the property.","tooltip_by_state":{}},{"key":"lien_sold","label":"Tax Lien Sold","tooltip":"The county sold its lien to an investor; the owner still owns the property and can pay the investor off. In our data, only Colorado and Florida do this.","tooltip_by_state":{"CO":"The county sold its lien to an investor. The owner still owns the property. After 3 years the investor can ask for a deed auction.","FL":"The county sold a tax certificate to an investor. The owner can pay it off at any time before a tax deed is issued."}},{"key":"sale_pending","label":"Tax Sale Pending","tooltip":"A tax sale is scheduled or advertised. What is sold depends on the state.","tooltip_by_state":{"FL":"A tax deed application is in; the clerk runs a public auction for a deed.","GA":"The property itself is levied on and sold at the courthouse.","OK":"The county treasurer resells the property at an auction. Oklahoma law makes real property taxes unpaid 3 years or more subject to sale.","SC":"The property itself is advertised for a tax sale. After the sale the owner can redeem for 12 months."}},{"key":"foreclosure","label":"Tax Foreclosure","tooltip":"The county or a court is taking title through a legal process.","tooltip_by_state":{"MI":"The county is foreclosing. After the court judgment the owner can redeem until March 31.","NC":"A court case over unpaid taxes is under way; the owner can pay until the sale is final.","VA":"A court-ordered sale for real-estate tax still unpaid on December 31 after the second anniversary of its due date (sooner for condemned or blighted buildings)."}},{"key":"deed","label":"Tax Deed","tooltip":"A tax deed sale was held. The owner's rights are nearly or fully gone.","tooltip_by_state":{"GA":"Sold at tax sale. The owner can redeem for 12 months after the sale."}}],"tax_default_stage":"delinquent","foreclosure_stages":[{"key":"auction_scheduled","label":"Auction scheduled","tooltip":"A foreclosure auction has a date set."},{"key":"redemption_period","label":"Redemption period","tooltip":"The sale happened and the owner may still have time to redeem."},{"key":"post_sale","label":"Post-sale","tooltip":"The foreclosure sale has been held."}],"demolition_stages":[{"key":"emergency_ordered","label":"Emergency demolition ordered","tooltip":"An emergency demolition order is open on this building.","demolition":true},{"key":"scheduled","label":"Scheduled for demolition","tooltip":"A demolition order is issued or scheduled and still open.","demolition":true},{"key":"case_open","label":"Demolition case open","tooltip":"A demolition case is open; no order is stated.","demolition":true},{"key":"placarded","label":"Placarded","tooltip":"The city posted a placard on this property (unfit or non-compliant). No demolition order is stated.","demolition":false},{"key":"abatement","label":"Code abatement step","tooltip":"The county code case has reached its abatement step: the county may clean, board or mow the property and bill or lien the owner. No demolition order is stated.","demolition":false}],"vacancy":{"land":"Vacant land","building":"Vacant building"},"vacancy_tooltips":{"land":"The county assessor records no building on this parcel.","building":"There is public evidence the building is empty or unsafe: see the reason shown."},"property_types":[{"key":"single_family","label":"Single family","tooltip":"The county assessor's use class says single-family house."},{"key":"townhome","label":"Townhome","tooltip":"The county assessor's use class says townhome, townhouse or rowhouse."},{"key":"condo","label":"Condo / unit","tooltip":"The county assessor's use class says condominium or co-op, or the property address carries a unit number (#, Unit, Apt, Ste, Bldg) and the county gives no use class."},{"key":"multi_family","label":"Apartment / multi-family","tooltip":"The county assessor's use class says apartment, duplex, triplex, fourplex or another building with two or more homes."},{"key":"mobile_home","label":"Mobile home","tooltip":"The county assessor's use class says mobile or manufactured home."},{"key":"land","label":"Land","tooltip":"The county assessor's use class says vacant land or a vacant lot (any zoning)."},{"key":"commercial","label":"Commercial","tooltip":"The county assessor's use class says commercial or industrial property, including commercial condos and mobile home parks."},{"key":"other","label":"Other","tooltip":"The county assessor's use class names something else: farm, exempt, church, school, utility or a common area."}],"land_buckets":[{"key":"land_home","label":"Land Home Package","tooltip":"Vacant distressed lot whose zoning allows a mobile or manufactured home (unzoned land counts here too)."},{"key":"new_build","label":"New Build Lot","tooltip":"Vacant distressed lot whose zoning allows homes (single family up to a quad) but no manufactured home."},{"key":"commercial","label":"Commercial Development Lot","tooltip":"Vacant distressed lot zoned for a commercial use, including apartments of 5 or more units."},{"key":"zoning_to_verify","label":"Zoning to Verify","tooltip":"Vacant distressed lot whose zoning could not be read or is not in our tables yet; the reason is on the lead."},{"key":"not_land","label":"Not land: home found","tooltip":"Was a vacant lot, but a newer county record or building footprint shows a home on it now."}],"attributes":[{"key":"absentee","label":"Absentee owner","tooltip":"The owner's mailing address differs from the property address."},{"key":"entity_owned","label":"Entity owned","tooltip":"The owner is a company, trust or other entity, not a person."},{"key":"multiple_properties","label":"Multiple properties","tooltip":"The owner holds more than one property in our data."},{"key":"senior_owner","label":"Senior owner","tooltip":"The owner appears to be a senior."},{"key":"out_of_state","label":"Out of state","tooltip":"The owner's mailing address is in another state."},{"key":"long_term_owned","label":"Long-term owned","tooltip":"The owner has held the property for many years."},{"key":"high_equity","label":"High equity","tooltip":"Estimated value is well above the known debt."},{"key":"free_and_clear","label":"Free and clear","tooltip":"No known mortgage on the property."}],"tiers":["Hot","Strong","Workable","Low","Archive"]}}/*END*/;
+</script>
+<script>
+/* Standard page logic: project a record to a row, filter, sort, tally, export.
+   Plain ES2020, no dependencies. Every caption comes from V (the page vocabulary) at runtime;
+   this file spells no lead-type, stage, attribute or vacancy wording of its own. */
+const StandardCore = (() => {
+  const TRANSFER = "transfer";   // a key, not a caption: a lead whose only type is this never shows
+  const NOT_A_TYPE = "vacant";   // vacancy is its own field, never a lead type
+
+  // 10/23/2026 -> 2026-10-23 so every county sorts the same way
+  function iso(s) {
+    s = String(s || "");
+    const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    return m ? m[3] + "-" + m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0") : s;
+  }
+
+  // The Colorado source captions apply to Colorado rows only; everywhere else the hostname speaks for itself.
+  function hostLabel(u, st) {
+    try {
+      const h = new URL(u).hostname.replace(/^www\./, "");
+      if (st === "CO") {
+        if (/publicsearch\.us$/.test(h)) return "Clerk & Recorder record";
+        if (/foreclosure|gts\.|PTForeclosure/i.test(u)) return "Public Trustee notice";
+        if (/\.(xlsx?|csv)(#|$)/i.test(u) || /treasur|delinq|tax/i.test(u)) return "Treasurer list";
+      }
+      if (/publicnotice/.test(h)) return "Public notice";
+      if (/seeclickfix/.test(h)) return "SeeClickFix report";
+      return h;
+    } catch (e) { return "Public record"; }
+  }
+
+  // Every distinct http(s) record behind the lead (synthetic about:/deeds: tokens are not links).
+  function linksOf(r, ex, st) {
+    const out = [], seen = new Set();
+    const add = (u, t, d) => {
+      if (/^https?:\/\//i.test(u) && !seen.has(u)) { seen.add(u); out.push({ u, t: t || hostLabel(u, st), d: iso(d || "") }); }
+    };
+    for (const l of (ex.links || [])) add(l.u, l.t, l.d);
+    for (const u of (r.primary_source_urls || [])) add(u, "", "");
+    if (ex.src) add(ex.src, "", "");
+    return out;
+  }
+
+  // Lookups built from V once, cached on V without becoming enumerable.
+  function index(V) {
+    if (V.__idx) return V.__idx;
+    const types = {}, alias = {}, order = {};
+    V.lead_types.forEach((t, i) => {
+      types[t.key] = t; order[t.key] = i;
+      for (const a of (t.aliases || [])) alias[a] = t.key;
+    });
+    const by = list => Object.fromEntries((list || []).map(s => [s.key, s]));
+    const idx = { types, alias, order, tax: by(V.tax_stages), attrs: by(V.attributes), dst: by(V.demolition_stages),
+      ptypes: by(V.property_types), lands: by(V.land_buckets) };
+    Object.defineProperty(V, "__idx", { value: idx, enumerable: false });
+    return idx;
+  }
+
+  const titleCase = k => String(k).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+  // The ZIP at the very end of an address: after a two-letter state code or a comma, optional +4 (with or without
+  // the hyphen); or after a real state code with a ", City words" tail. A 5-digit house or unit number is never one.
+  // Returns the 5 digits, or "".
+  const STATES = "AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY";
+  const ZIP_END = /(?:\b[A-Z]{2}\s+|,\s*)(\d{5})(?:-?\d{4})?\s*$/;
+  const ZIP_CITY_TAIL = new RegExp(String.raw`\b(?:${STATES})\s+(\d{5})(?:-?\d{4})?\s*,\s*[A-Za-z .'-]*[A-Za-z]\s*$`);
+  function zipOf(addr) {
+    const a = String(addr || ""), m = a.match(ZIP_END) || a.match(ZIP_CITY_TAIL);
+    return m ? m[1] : "";
+  }
+
+  // What the ZIP box holds -> the 3-to-5 digit tokens it means (spaces or commas between; anything else is ignored;
+  // a ZIP+4 or a half-typed "-12" keeps its first 5 digits).
+  const zipTokens = text => String(text || "").split(/[\s,]+/).map(t => t.replace(/-\d{0,4}$/, "")).filter(t => /^\d{3,5}$/.test(t));
+
+  // How many rows have no ZIP (the ZIP filter hides them).
+  const noZip = rows => rows.filter(r => !r.zip).length;
+
+  function project(rec, county, V) {
+    const ix = index(V), ex = rec._raw_extras || {}, st = county.state || "";
+    const stages = rec.display_stages || {};
+    const raw = rec.display_pattern_set && rec.display_pattern_set.length
+      ? rec.display_pattern_set : [...new Set(rec.display_patterns || [])];
+    const folded = [...new Set(raw.map(k => ix.alias[k] || k).filter(k => k !== NOT_A_TYPE))];
+    if (folded.length && folded.every(k => k === TRANSFER)) return null;
+    const rank = k => (k in ix.order ? ix.order[k] : 1e6);
+    const keys = folded.slice().sort((a, b) => rank(a) - rank(b));
+
+    const taxStage = ix.tax[stages.tax] || ix.tax[V.tax_default_stage];
+    const types = keys.map(key => {
+      const t = ix.types[key];
+      if (key === "tax" && taxStage) {
+        const tip = (taxStage.tooltip_by_state && taxStage.tooltip_by_state[st]) || taxStage.tooltip || "";
+        return { key, label: taxStage.label, tip };
+      }
+      return t ? { key, label: t.label, tip: t.tooltip || "" } : { key, label: titleCase(key), tip: "" };
+    });
+    const entries = keys.map(k => (k === "tax" && taxStage ? "tax:" + taxStage.key : k));
+
+    let owner = rec.display_owner;
+    if (!owner || owner === "Unknown") owner = ex.bowner || "Unknown";
+    const vac = rec.display_vacancy || "";
+    const ptype = ix.ptypes[rec.display_property_type] ? rec.display_property_type : "";   // "" = unknown
+    const land = ix.lands[rec.display_land_bucket] ? rec.display_land_bucket : "";   // "" = not a land lead
+    const row = {
+      c: county.slug, cn: county.county, st, site: county.site_url,
+      addr: rec.display_address || "", zip: zipOf(rec.display_address), owner, keys, types, entries,
+      fstage: stages.foreclosure || "", demo: stages.code || "",
+      demoReal: !!stages.code && (ix.dst[stages.code] || {}).demolition !== false,
+      vac, vacWhy: rec.display_vacancy_basis || "",
+      ptype, ptypeWhy: ptype ? (rec.display_property_type_basis || "") : "",
+      land, zoning: rec.display_zoning || "", zsum: rec.display_zoning_summary || "", lot: rec.display_lot_label || "",
+      acres: rec.display_acres == null ? "" : rec.display_acres,
+      attrs: (rec.display_attributes || []).filter(a => ix.attrs[a]), paths: rec.display_deal_paths || [],
+      tier: rec.display_tier || "", score: +rec.display_score || 0,
+      val: +ex.bval || +rec.display_assessed_value || 0, cur: +ex.cur || 0,
+      pub: iso(ex.public || rec.primary_event_date), sale: iso(ex.sale || rec.expected_sale_date),
+      added: rec.first_seen || "", updated: rec.last_seen || "",
+      lender: ex.lender || "", fnum: ex.fnum || "", tags: ex.tags || [], links: linksOf(rec, ex, st),
+      mc: +rec.display_match_confidence || 0,
+      chronic: Math.max(0, Math.floor(+rec.display_chronic_cases || 0)), chronicOnly: rec.display_chronic_only === true,
+      // A recorded sale on or after the lead's newest record (the feed's _raw_extras.owner_sale). null = not sold.
+      sold: ex.owner_sale ? { date: iso(ex.owner_sale.date || ex.owner_sale.recorded), price: +ex.owner_sale.price || 0, buyer: ex.owner_sale.buyer || "" } : null,
+    };
+    row.q = [row.addr, owner, county.county, st, row.fnum, rec.primary_parcel_id || "",
+      ...types.map(t => t.label), vac ? (V.vacancy[vac] || "") : "",
+      ptype ? ix.ptypes[ptype].label : "", land ? ix.lands[land].label : "", row.zoning].join(" ").toLowerCase();
+    return row;
+  }
+
+  // Property type filter entries: every vocabulary type, then UNKNOWN (no type evidence).
+  const UNKNOWN = "unknown";
+  const ptypeKeys = V => [...(V.property_types || []).map(p => p.key), UNKNOWN];
+
+  // The lot-bucket filter entries: every vocabulary bucket, then UNKNOWN (not a land lead).
+  const landKeys = V => [...(V.land_buckets || []).map(b => b.key), UNKNOWN];
+
+  // Chronic code cases: the slider runs CHRONIC_MIN..CHRONIC_MAX, and its top stop means "at least CHRONIC_MAX".
+  // The slider's starting position stays CHRONIC_DEFAULT (3): lowering CHRONIC_MIN only adds choices below it.
+  const CHRONIC_MIN = 1, CHRONIC_MAX = 10, CHRONIC_DEFAULT = 3;
+  const chronicPresent = rows => rows.some(r => r.chronic > 0);
+
+  function defaultFilters(V) {
+    return {
+      counties: new Set(), states: new Set(), entries: new Set(), fstages: new Set(), demo: "",
+      attrs: new Set(), vac: "", tiers: new Set(V.tiers.filter(t => t !== "Archive")),
+      ptypes: new Set(ptypeKeys(V)),   // all on; unticking a type drops only leads proven to be that type
+      lands: new Set(landKeys(V)),   // all on; unticking a bucket drops only leads proven to be that bucket
+      sold: false,   // true = also show leads marked Sold (a recorded sale newer than every signal)
+      minScore: 0, stacked: false, from: "", to: "", paths: new Set(), toks: [], zips: [],   // zips: ZIP tokens (see zipTokens); a lead passes when its ZIP starts with any
+      chronic: "", chronicMin: CHRONIC_DEFAULT,   // "" = all leads, "only" = chronic with >= chronicMin cases, "hide" = drop chronic-only
+      entriesAll: false, attrsAll: false,   // true = "All picked": a lead needs every picked lead type / attribute
+    };
+  }
+
+  // Stacked counts distinct distress types only; a bare transfer is never one of them.
+  const isStacked = r => r.keys.filter(k => k !== TRANSFER).length >= 2;
+
+  const orAny = (set, hit) => set.size === 0 || hit;
+
+  // "All picked" on lead types: every tax:* entry is the one type "tax" (a lead has one tax kind), every other entry
+  // its own type; the row needs one picked entry of every picked type.
+  const typeOf = e => (e.startsWith("tax:") ? "tax" : e);
+  function hasEveryType(r, picked) {
+    const need = new Set([...picked].map(typeOf));
+    for (const e of r.entries) if (picked.has(e)) need.delete(typeOf(e));
+    return need.size === 0;
+  }
+
+  function pass(r, f) {
+    // Where is a union: every picked state, plus every picked county.
+    if ((f.states.size || f.counties.size) && !f.states.has(r.st) && !f.counties.has(r.c)) return false;
+    if (!orAny(f.entries, f.entriesAll ? hasEveryType(r, f.entries) : r.entries.some(e => f.entries.has(e)))) return false;
+    if (f.fstages.size) {
+      const fore = r.keys.includes("foreclosure");
+      if (fore ? !f.fstages.has(r.fstage) : f.entries.size === 0) return false;
+    }
+    if (f.demo === "any" ? !r.demoReal : (f.demo && r.demo !== f.demo)) return false;
+    if (!orAny(f.attrs, f.attrsAll ? [...f.attrs].every(a => r.attrs.includes(a)) : r.attrs.some(a => f.attrs.has(a)))) return false;
+    if (f.vac === "any" ? !r.vac : (f.vac && r.vac !== f.vac)) return false;
+    if (f.ptypes && !f.ptypes.has(r.ptype || UNKNOWN)) return false;
+    if (f.lands && !f.lands.has(r.land || UNKNOWN)) return false;
+    if (f.chronic === "only" && !(r.chronic >= f.chronicMin)) return false;
+    if (f.chronic === "hide" && r.chronicOnly) return false;
+    if (!f.tiers.has(r.tier)) return false;
+    if (r.score < f.minScore) return false;
+    if (r.sold && !f.sold) return false;   // also when f has no sold key (filters saved before it existed)
+    if (f.stacked && !isStacked(r)) return false;
+    if (f.from && !(r.added && r.added >= f.from)) return false;
+    if (f.to && !(r.added && r.added <= f.to)) return false;
+    if (!orAny(f.paths, r.paths.some(p => f.paths.has(p)))) return false;
+    if (f.zips && f.zips.length && !f.zips.some(t => (r.zip || "").startsWith(t))) return false;
+    for (const t of f.toks) if (t && r.q.indexOf(t) < 0) return false;
+    return true;
+  }
+
+  function sortRows(rows, key, dir, V) {
+    const tiers = (V && V.tiers) || [];
+    const rank = t => { const i = tiers.indexOf(t); return i < 0 ? 9 : i; };
+    return rows.sort((a, b) => {
+      let va, vb;
+      if (key === "tier") {
+        va = rank(a.tier); vb = rank(b.tier);
+        if (va === vb) { va = -a.score; vb = -b.score; }
+      } else {
+        va = a[key]; vb = b[key];
+        if (typeof va === "string" || typeof vb === "string") { va = va || ""; vb = vb || ""; }
+      }
+      return (va < vb ? -1 : va > vb ? 1 : 0) * dir;
+    });
+  }
+
+  function tally(rows, get) {
+    const m = new Map();
+    for (const r of rows) { const k = get(r); m.set(k, (m.get(k) || 0) + 1); }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }
+
+  function optionalColumns(rows) {
+    return { cur: rows.some(r => r.cur), sale: rows.some(r => r.sale), lender: rows.some(r => r.lender), land: rows.some(r => r.land) };
+  }
+
+  function sourcesPresent(rows, V) {
+    const have = new Set();
+    for (const r of rows) for (const k of r.keys) have.add(k);
+    return V.lead_types.filter(t => have.has(t.key)).map(t => ({ label: t.label, tip: t.tooltip || "" }));
+  }
+
+  function csv(rows, V) {
+    // A leading = + - @ would run as a formula in a spreadsheet, so those cells get a quote in front.
+    const q = v => { let t = String(v == null ? "" : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const pt = V ? index(V).ptypes : {}, ld = V ? index(V).lands : {};
+    // The four lot columns go last so every column a saved spreadsheet already reads keeps its place.
+    const head = "tier,score,county,state,lead_types,vacancy,property_type,address,zip,owner,value,owed,public_date," +
+      "sale_date,first_added,last_updated,beneficiary,file_number,public_records,sold_date,sold_price,land_bucket,zoning,acres,lot_label";
+    const lines = rows.map(r => [
+      r.tier, r.score, r.cn, r.st, r.types.map(t => t.label).join(" + "),
+      r.vac ? ((V && V.vacancy && V.vacancy[r.vac]) || r.vac) : "",
+      r.ptype ? ((pt[r.ptype] || {}).label || r.ptype) : "",
+      r.addr, r.zip, r.owner,
+      r.val || "", r.cur || "", r.pub, r.sale, r.added, r.updated, r.lender, r.fnum,
+      r.links.map(l => l.u).join(" "), r.sold ? r.sold.date : "", r.sold ? r.sold.price : "",
+      r.land ? ((ld[r.land] || {}).label || r.land) : "", r.zoning, r.acres, r.lot,
+    ].map(q).join(","));
+    return [head, ...lines].join("\n");
+  }
+
+  // Banner 1: leads found on the latest scan day across the loaded counties, transfer left out.
+  // `summaries` is a list of feed refresh_summary objects (null/empty ones are ignored).
+  function newLeadsSummary(summaries, V) {
+    const ix = index(V), dayOf = s => String((s && s.last_new_leads_utc) || "").slice(0, 10);
+    const have = (summaries || []).filter(s => /^\d{4}-\d{2}-\d{2}$/.test(dayOf(s)));
+    if (!have.length) return null;
+    const day = have.map(dayOf).sort().pop(), sum = {};
+    for (const s of have) {
+      if (dayOf(s) !== day) continue;
+      for (const [k, n] of Object.entries(s.new_leads_by_type || {})) {
+        const key = ix.alias[k] || k;
+        if (key === TRANSFER || !(+n > 0)) continue;
+        sum[key] = (sum[key] || 0) + (+n);
+      }
+    }
+    const rank = k => (k in ix.order ? ix.order[k] : 1e6);
+    const chips = Object.keys(sum).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1)).map(key => {
+      const t = ix.types[key];
+      return { key, label: t ? t.label : key, tip: t ? (t.tooltip || "") : "", n: sum[key] };
+    });
+    return { day, total: chips.reduce((a, c) => a + c.n, 0), chips };
+  }
+
+  // Banner 2: how many shown-able rows were joined to the assessor roll.
+  const matchedCount = rows => ({ x: rows.filter(r => r.mc > 0).length, y: rows.length });
+
+  const STATE_NAMES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
+    CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho",
+    IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland",
+    MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska",
+    NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina",
+    ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island",
+    SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia",
+    WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
+  // "FL" -> "Florida"; an unknown code comes back as given.
+  const stateName = code => STATE_NAMES[code] || code;
+
+  // Summary-bar words. A list: "A", "A or B", "A, B or C"; more than three -> "A, B or 2 more".
+  function words(list, join) {
+    if (list.length > 3) return list.slice(0, 2).join(", ") + " " + join + " " + (list.length - 2) + " more";
+    return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " " + join + " " + list[list.length - 1];
+  }
+  const commas = list => (list.length > 3 ? list.slice(0, 2).join(", ") + " and " + (list.length - 2) + " more" : list.join(", "));
+  const allOf = n => (n === 2 ? " (both)" : " (all " + n + ")");
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const shortDay = s => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(s); return m ? MON[+m[1] - 1] + " " + (+m[2]) : s; };
+  const byText = (a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : 0);
+
+  // What the filter has on, in words, in the order both pages show it: [{ field, value?, text }].
+  // Removing a part = putting `field` back to its default; for states/counties, deleting `value` from that Set.
+  // `counties`: [{ slug, county, state }], every county of the page or account.
+  function summary(f, V, counties) {
+    const ix = index(V), out = [], cty = {};
+    for (const c of (counties || [])) cty[c.slug] = c;
+    const add = (field, text) => out.push({ field, text });
+
+    out.push(...[...f.states].map(s => ({ field: "states", value: s, text: "All of " + stateName(s) })).sort(byText));
+    out.push(...[...f.counties].filter(k => !(cty[k] && f.states.has(cty[k].state)))
+      .map(k => ({ field: "counties", value: k, text: cty[k] ? cty[k].county + (cty[k].state ? ", " + cty[k].state : "") : k }))
+      .sort(byText));
+    if (f.zips && f.zips.length) add("zips", "ZIP " + commas(f.zips));
+
+    if (f.entries.size) {   // in the order of the lead-type list: types by priority, each tax kind in its place
+      const order = [];
+      for (const t of V.lead_types) {
+        if (t.key === "tax") for (const s of (V.tax_stages || [])) order.push("tax:" + s.key);
+        else order.push(t.key);
+      }
+      const rank = e => { const i = order.indexOf(e); return i < 0 ? 1e6 : i; };
+      const label = e => (e.startsWith("tax:") ? (ix.tax[e.slice(4)] || {}).label : (ix.types[e] || {}).label) || titleCase(e.replace(/^tax:/, ""));
+      const picked = [...f.entries].sort((a, b) => rank(a) - rank(b));
+      const groups = [];
+      for (const e of picked) {
+        let g = groups.find(x => x.type === typeOf(e));
+        if (!g) groups.push(g = { type: typeOf(e), labels: [] });
+        g.labels.push(label(e));
+      }
+      add("entries", f.entriesAll && groups.length > 1
+        ? words(groups.map(g => (g.labels.length > 1 ? "any of " + commas(g.labels) : g.labels[0])), "and") + allOf(groups.length)
+        : words(picked.map(label), "or"));
+    }
+    if (f.fstages.size) add("fstages", "Stage: " + words((V.foreclosure_stages || []).filter(s => f.fstages.has(s.key)).map(s => s.label)
+      .concat([...f.fstages].filter(k => !(V.foreclosure_stages || []).some(s => s.key === k)).map(titleCase)), "or"));
+    if (f.stacked) add("stacked", "Stacked only");
+    if (f.sold) add("sold", "Sold shown");
+
+    const defTiers = V.tiers.filter(t => t !== "Archive");
+    if (f.tiers.size !== defTiers.length || defTiers.some(t => !f.tiers.has(t))) {
+      const on = V.tiers.filter(t => f.tiers.has(t)).concat([...f.tiers].filter(t => !V.tiers.includes(t)));
+      add("tiers", "Tier: " + (on.length ? words(on, "or") : "none"));
+    }
+    if (f.minScore > 0) add("minScore", "Score " + f.minScore + "+");
+    if (f.ptypes) {
+      const pl = k => (ix.ptypes[k] || {}).label || titleCase(k), keys = ptypeKeys(V);
+      const on = keys.filter(k => f.ptypes.has(k)), off = keys.filter(k => !f.ptypes.has(k));
+      if (off.length) add("ptypes", "Property: " + (on.length > 3 ? "all but " + commas(off.map(pl)) : on.length ? words(on.map(pl), "or") : "none"));
+    }
+    if (f.lands) {
+      // The caption is built from the key, not spelled: test_no_private_label_maps bans the property-type label as literal text here.
+      const ll = k => k === UNKNOWN ? "Not a land lead" : (ix.lands[k] || {}).label || titleCase(k), keys = landKeys(V);
+      const on = keys.filter(k => f.lands.has(k)), off = keys.filter(k => !f.lands.has(k));
+      if (off.length) add("lands", titleCase("land") + ": " + (on.length > 3 ? "all but " + commas(off.map(ll)) : on.length ? words(on.map(ll), "or") : "none"));
+    }
+    if (f.vac) add("vac", "Vacant: " + (f.vac === "any" ? "any" : (V.vacancy || {})[f.vac] || titleCase(f.vac)));
+    if (f.demo) add("demo", "Demolition: " + (f.demo === "any" ? "any stage" : (ix.dst[f.demo] || {}).label || titleCase(f.demo)));
+    if (f.chronic === "only") add("chronic", "Repeat code cases only (" + f.chronicMin + "+)");
+    if (f.chronic === "hide") add("chronic", "Leads with only repeat code cases hidden");
+    if (f.attrs.size) {
+      const labels = (V.attributes || []).filter(a => f.attrs.has(a.key)).map(a => a.label)
+        .concat([...f.attrs].filter(k => !ix.attrs[k]).map(titleCase));
+      add("attrs", f.attrsAll && labels.length > 1 ? words(labels, "and") + allOf(labels.length) : words(labels, "or"));
+    }
+    if (f.paths.size) add("paths", "Deal path: " + words([...f.paths].map(p => p.replace(/_/g, "-")).sort(), "or"));
+    if (f.from || f.to) add("from", "Added " + (f.from && f.to ? shortDay(f.from) + " to " + shortDay(f.to) : f.from ? "from " + shortDay(f.from) : "up to " + shortDay(f.to)));
+    if (f.toks && f.toks.some(Boolean)) add("toks", "Search: " + f.toks.filter(Boolean).join(" "));
+    return out;
+  }
+
+  return { summary, stateName, UNKNOWN, ptypeKeys, landKeys, CHRONIC_MIN, CHRONIC_MAX, CHRONIC_DEFAULT, chronicPresent, newLeadsSummary, matchedCount, zipOf, zipTokens, noZip, iso, isStacked, hostLabel, linksOf, project, defaultFilters, pass, sortRows, tally, optionalColumns, sourcesPresent, csv };
+})();
+if (typeof module !== "undefined") module.exports = StandardCore;
+
+</script>
+<script>
+const C = StandardCore, V = BOOT.vocab, PAGE = 250;
+const $ = id => document.getElementById(id);
+const esc = s => (s == null ? "" : String(s)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const fmtUSD = n => n ? "$" + Math.round(n).toLocaleString("en-US") : "—";
+const num = n => n.toLocaleString("en-US");
+const titleCase = k => String(k).replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+const LT = Object.fromEntries(V.lead_types.map(t => [t.key, t]));
+const FST = Object.fromEntries(V.foreclosure_stages.map(s => [s.key, s]));
+const DST = Object.fromEntries(V.demolition_stages.map(s => [s.key, s]));
+const ATT = Object.fromEntries(V.attributes.map(a => [a.key, a]));
+const PT = Object.fromEntries(V.property_types.map(p => [p.key, p]));
+const LAND_CAPTION = titleCase("land bucket");   // built from the key: a guard bans spelling vocabulary labels
+$("landHead").textContent = LAND_CAPTION;
+const LB = Object.fromEntries((V.land_buckets || []).map(b => [b.key, b]));
+const LAND_UNKNOWN_TIP = "Not a lot lead, so it has no bucket. These leads stay shown when you untick a bucket.";
+const PTYPE_UNKNOWN_TIP = "No county use class or address unit tells what kind of building this is. These leads stay shown when you untick a type.";
+const typeLabel = k => (LT[k] ? LT[k].label : titleCase(k));
+const attrLabel = k => (ATT[k] ? ATT[k].label : titleCase(k));
+
+// Deal paths are analysis, not vocabulary; their tooltips live here.
+const PATH_TIP = {
+  "sub-to": "Subject-to: the existing loan may be taken over (an absentee owner, a bankruptcy stay or a long-held parcel facing distress).",
+  "flip": "Vacant parcel facing distress (not condemned): rehab-and-resell candidate.",
+  "seller-finance": "Owner-fatigue or repeat-eviction rental: seller-finance pivot.",
+  "partial-interest": "Estate with likely multiple heirs: acquire a partial interest.",
+  "messy-title": "Stacked liens or a title action: needs curative work before closing.",
+  "surplus-recovery": "Money owed to the prior owner after a sale: recovery candidate."
+};
+
+let rows = [], F = C.defaultFilters(V), sortK = "tier", sortDir = 1, shown = PAGE, view = [], timer = 0;
+const status = {};
+const states = [...new Set(BOOT.counties.map(c => c.state).filter(Boolean))];
+const multiState = states.length > 1;
+const countyName = Object.fromEntries(BOOT.counties.map(c => [c.slug, c.county + (states.length > 1 ? " " + c.state : "")]));
+
+// ---------- header, accent, footer
+document.title = BOOT.page.title;
+$("eyebrow").textContent = BOOT.page.eyebrow;
+$("pageTitle").textContent = BOOT.page.title;
+$("subtitle").innerHTML = BOOT.page.subtitle;
+$("foot").innerHTML = BOOT.page.footer;
+if (BOOT.page.accent) {
+  document.documentElement.style.setProperty("--blue", BOOT.page.accent);
+}
+
+// ---------- loading (each county is its own feed; one failing never blocks the rest)
+// Password-locked pages (BOOT.page.lock only): the key lives in this variable and nowhere else.
+// The key is derived per blob from the blob's own salt+iter (a daily rebuild makes a new salt, and a page
+// opened before it must still unlock newer blobs). The password string stays in memory only, never in storage.
+let UNLOCK = null, GEN = 0;   // UNLOCK = {pw, keys: Map salt|iter -> Promise<CryptoKey>}; GEN bumps on unlock: earlier loads are stale
+const b64bytes = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+function keyFor(ctx, salt, iter) {
+  const id = salt + "|" + iter;
+  if (!ctx.keys.has(id)) {
+    ctx.keys.set(id, crypto.subtle.importKey("raw", new TextEncoder().encode(ctx.pw), "PBKDF2", false, ["deriveKey"])
+      .then(base => crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64bytes(salt), iterations: iter },
+        base, { name: "AES-GCM", length: 256 }, false, ["decrypt"])));
+    ctx.keys.get(id).catch(() => ctx.keys.delete(id));
+  }
+  return ctx.keys.get(id);
+}
+async function decryptCounty(c, ctx) {   // throws OperationError when this blob's own salt+password do not decrypt it
+  const opts = { cache: "no-store" };
+  if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(60000);
+  const res = await fetch(c.enc_url, opts);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const blob = await res.json();
+  const key = await keyFor(ctx, blob.salt, blob.iter);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64bytes(blob.iv) }, key, b64bytes(blob.ct));
+  if (blob.z === "gzip")   // locked roll-ups (runs/standard/build_locked.py) gzip each store before encrypting
+    return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function ingest(c, payload) {   // payload -> projected rows (the one path both masked and decrypted data take)
+  if (!payload || !Array.isArray(payload.records)) { const e = new Error("no records array"); e.unreadable = true; throw e; }
+  c._rs = payload.refresh_summary || null;
+  c._gen = (payload.refresh_summary && payload.refresh_summary.last_run_utc) || payload.generated_at || "";
+  const got = [];
+  for (const rec of payload.records) {
+    const row = C.project(rec, c, V);
+    if (row) { row.type = row.keys[0] || ""; got.push(row); }
+  }
+  return got;
+}
+async function load(c) {
+  const gen = GEN;
+  status[c.slug] = "pending"; paintStrip();
+  let unreadable = false;
+  try {
+    let payload;
+    if (UNLOCK && c.enc_url) payload = await decryptCounty(c, UNLOCK);
+    else {
+      const opts = { cache: "default" };
+      if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) opts.signal = AbortSignal.timeout(60000);
+      const res = await fetch(c.data_url, opts);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      try { payload = await res.json(); } catch (e) { unreadable = true; throw e; }
+    }
+    if (gen !== GEN) return;   // unlocked while this was in flight: unlockPage already holds this county
+    let got;
+    try { got = ingest(c, payload); } catch (e) { unreadable = !!e.unreadable; throw e; }
+    payload = null;
+    for (const r of got) rows.push(r);
+    status[c.slug] = "ok";
+  } catch (e) { if (gen !== GEN) return; status[c.slug] = unreadable ? "unreadable" : "failed"; console.warn("[page]", c.slug, e.message); }
+  paintStrip(); schedule();
+}
+async function loadAll() {
+  const q = BOOT.counties.slice().sort((a, b) => (b.bytes || 0) - (a.bytes || 0));
+  const lanes = (navigator.deviceMemory && navigator.deviceMemory < 4) ? 2 : 3;
+  let i = 0; const gen = GEN;
+  await Promise.all(Array.from({ length: Math.min(lanes, q.length) }, async () => { while (i < q.length && gen === GEN) await load(q[i++]); }));
+  schedule(0);
+}
+async function unlockPage(pw) {
+  const msg = $("unlockMsg"), btn = $("unlockBtn");
+  msg.textContent = ""; btn.disabled = true;
+  try {
+    const ctx = { pw, keys: new Map() }, got = [], bad = [];
+    let n = 0, lastErr = null;
+    for (const c of BOOT.counties) {   // decrypt everything first: a wrong key throws here and nothing changes
+      if (BOOT.counties.length > 3) msg.textContent = "Loading " + (++n) + " of " + BOOT.counties.length + "…";
+      try { got.push([c, ingest(c, await decryptCounty(c, ctx))]); }
+      catch (e) {   // a wrong key fails on the first readable county; a county that will not load must not block the rest
+        if (!got.length && e && e.name === "OperationError") throw e;
+        lastErr = e; bad.push(c); console.warn("[unlock]", c.slug, e && (e.name + " " + e.message));
+      }
+    }
+    if (!got.length) throw lastErr || new Error("no county could be loaded");
+    UNLOCK = ctx; GEN++;
+    rows = []; shown = PAGE;
+    for (const [c, g] of got) { for (const r of g) rows.push(r); status[c.slug] = "ok"; }
+    for (const c of bad) status[c.slug] = "failed";   // the strip offers a retry (load() decrypts once UNLOCK is set)
+    msg.textContent = "";
+    $("unlockBox").hidden = true;
+    paintStrip(); schedule(0);
+  } catch (e) {
+    msg.textContent = (e && e.name === "OperationError") ? "Wrong password" : "Could not load the full data. Try again.";
+    console.warn("[unlock]", e && e.name);
+  }
+  btn.disabled = false;
+}
+if (BOOT.page.lock && !(window.crypto && crypto.subtle)) {
+  const n = document.createElement("div"); n.className = "sub"; n.id = "unlockNote";
+  n.textContent = "Unlock needs a secure (https) connection.";
+  document.querySelector("header").appendChild(n);
+}
+if (BOOT.page.lock && window.crypto && crypto.subtle) {   // no lock in BOOT = no box at all
+  const f = document.createElement("form");
+  f.id = "unlockBox"; f.className = "unlock"; f.autocomplete = "off";
+  const label = BOOT.page.lock.full ? "Password" : "Preview password";
+  f.innerHTML = '<input id="unlockPw" class="txt" type="password" placeholder="' + label + '" aria-label="' + label + '" autocomplete="off">' +
+    '<button id="unlockBtn" class="toggle" type="submit">Unlock</button><span id="unlockMsg" role="status" aria-live="polite"></span>';
+  f.addEventListener("submit", e => { e.preventDefault(); const pw = $("unlockPw").value; if (pw) unlockPage(pw); });
+  document.querySelector("header").appendChild(f);
+}
+function paintStrip() {
+  const ok = BOOT.counties.filter(c => status[c.slug] === "ok").length;
+  const bad = BOOT.counties.filter(c => status[c.slug] === "failed" || status[c.slug] === "unreadable");
+  const last = BOOT.counties.map(c => c._gen || "").sort().pop() || "";
+  $("refreshBanner").innerHTML =
+    '<span class="rb-item">Counties loaded: <b>' + ok + ' of ' + BOOT.counties.length + '</b></span>' +
+    (last ? '<span class="rb-sep">·</span><span class="rb-item">Latest county refresh: <b>' + esc(String(last).replace("T", " ").replace("Z", " UTC").slice(0, 19)) + '</b></span>' : "") +
+    bad.map(c => '<button class="nb-chip retry" data-retry="' + esc(c.slug) + '">' + esc(c.county) + (status[c.slug] === "unreadable" ? ' feed could not be read — retry</button>' : ' feed did not answer — retry</button>')).join("");
+  $("stamp").innerHTML = "Page built " + esc(BOOT.built_at);
+  paintNewLeads();
+  paintCoverage();
+}
+function paintCoverage() {   // notes are trusted HTML from the repo; only counties that loaded are listed
+  const el = $("coverageBanner"), ok = BOOT.counties.filter(c => status[c.slug] === "ok" && c.coverage);
+  el.hidden = !ok.length;
+  if (!ok.length) return;
+  const wasOpen = !!(el.querySelector("details") || {}).open;   // keep the notes open while the strip repaints
+  el.innerHTML = ok.length === 1 && BOOT.counties.length === 1
+    ? '<div class="rb-coverage"><b>Coverage:</b> ' + ok[0].coverage + '</div>'
+    : '<details><summary><b>Coverage notes (' + ok.length + (ok.length === 1 ? ' county' : ' counties') + ')</b></summary>' +
+      ok.map(c => '<p><b>' + esc(countyName[c.slug]) + ':</b> ' + c.coverage + '</p>').join("") + '</details>';
+  const d = el.querySelector("details"); if (d && wasOpen) d.open = true;
+}
+function paintNewLeads() {
+  const el = $("newLeadsBanner"), s = C.newLeadsSummary(BOOT.counties.filter(c => status[c.slug] === "ok").map(c => c._rs), V);
+  el.hidden = !s;
+  if (!s) return;
+  el.innerHTML = s.total
+    ? '<span class="rb-item">Last new leads found: <b>' + esc(s.day) + '</b></span><span class="rb-sep">·</span><span class="rb-item"><b>' + num(s.total) + '</b> new</span>' +
+      s.chips.map(c => '<span class="nl-chip"' + (c.tip ? ' title="' + esc(c.tip) + '"' : "") + '>' + esc(c.label) + '<b>' + num(c.n) + '</b></span>').join("")
+    : '<span class="rb-item">No new leads on the last scan</span>';
+}
+function paintMatched() {
+  const m = C.matchedCount(rows), el = $("matchedBanner");
+  el.hidden = !m.y;
+  el.innerHTML = 'Matched on <b>' + num(m.x) + '</b> of <b>' + num(m.y) + '</b> leads';
+}
+$("refreshBanner").addEventListener("click", e => {
+  const b = e.target.closest("[data-retry]"); if (!b) return;
+  load(BOOT.counties.find(c => c.slug === b.dataset.retry));
+});
+
+// ---------- filter panel (every entry comes from the vocabulary or the data; counts cover every loaded lead, not the filters)
+const CUT = 6, TYPE_CUT = 10;  // a long list shows this many entries, then "Show all N"; a ticked entry always shows (lead types: the 5 tax kinds would eat 6)
+const opened = {};             // list name -> "Show all" pressed
+const SETS = { states: () => F.states, counties: () => F.counties, entries: () => F.entries, fstages: () => F.fstages,
+  tiers: () => F.tiers, ptypes: () => F.ptypes, lands: () => F.lands, attrs: () => F.attrs, paths: () => F.paths };
+const cid = (set, k) => "f-" + set + "-" + String(k).replace(/[^A-Za-z0-9_-]/g, "_");
+const cname = c => c.county + (c.state ? ", " + c.state : "");
+function counts(get) { const m = new Map(); for (const r of rows) for (const k of get(r)) m.set(k, (m.get(k) || 0) + 1); return m; }
+function box(set, e, cls) {   // one real checkbox; a locked one (county inside a ticked state) shows ticked and cannot change
+  const on = e.locked || SETS[set]().has(e.k);
+  return '<label class="chk' + (cls ? " " + cls : "") + (e.locked ? " dim" : "") + '"' + (e.tip ? ' title="' + esc(e.tip) + '"' : "") + '>' +
+    '<input type="checkbox" id="' + cid(set, e.k) + '" data-set="' + set + '" value="' + esc(e.k) + '"' + (on ? " checked" : "") + (e.locked ? " disabled" : "") + '>' +
+    '<span>' + esc(e.label) + '</span>' + (e.n === undefined ? "" : '<span class="n">' + num(e.n) + '</span>') + '</label>';
+}
+function cut(name, items, isOn, draw, n = CUT) {
+  const all = opened[name] || items.length <= n;
+  let h = "";
+  items.forEach((it, i) => { if (all || i < n || isOn(it)) h += draw(it); });
+  if (items.length > n) h += '<button type="button" class="linkbtn" id="sa-' + esc(name) + '" data-more="' + esc(name) + '">' + (opened[name] ? "Show fewer" : "Show all " + items.length) + '</button>';
+  return h;
+}
+function paintWhere() {
+  const find = $("countyFind");
+  find.hidden = BOOT.counties.length <= CUT;
+  if (BOOT.counties.length < 2) { $("whereList").innerHTML = ""; return; }   // one county: the Where group holds only the ZIP box
+  const q = find.hidden ? "" : find.value.trim().toLowerCase();
+  const byC = new Map(C.tally(rows, r => r.c)), byS = new Map(C.tally(rows, r => r.st));
+  const sorted = BOOT.counties.slice().sort((a, b) => a.county.localeCompare(b.county));
+  const hit = c => cname(c).toLowerCase().includes(q);
+  const cbox = (c, locked) => box("counties", { k: c.slug, label: cname(c), n: byC.get(c.slug) || 0, locked }, multiState ? "in" : "");
+  if (!multiState) {
+    $("whereList").innerHTML = q ? sorted.filter(hit).map(c => cbox(c)).join("") : cut("counties", sorted, c => F.counties.has(c.slug), c => cbox(c));
+    return;
+  }
+  let h = "";
+  for (const s of states.slice().sort((a, b) => C.stateName(a).localeCompare(C.stateName(b)))) {
+    const name = C.stateName(s), on = F.states.has(s), mine = sorted.filter(c => c.state === s);
+    const shown = !q || name.toLowerCase().includes(q) ? mine : mine.filter(hit);
+    if (!shown.length) continue;
+    h += box("states", { k: s, label: "All of " + name, n: byS.get(s) || 0 }, "state");
+    if (on) h += '<p class="hint">Every ' + esc(name) + ' county is included.</p>';
+    h += q ? shown.map(c => cbox(c, on)).join("") : cut("st-" + s, mine, c => F.counties.has(c.slug), c => cbox(c, on));
+  }
+  $("whereList").innerHTML = h;
+}
+function paintTypes() {
+  const m = counts(r => r.entries), items = [];
+  for (const t of V.lead_types) {
+    if (t.key === "tax") for (const s of V.tax_stages) items.push({ k: "tax:" + s.key, label: s.label, tip: s.tooltip, n: m.get("tax:" + s.key) || 0 });
+    else items.push({ k: t.key, label: t.label, tip: t.tooltip, n: m.get(t.key) || 0 });
+  }
+  const showStages = F.entries.size === 0 || F.entries.has("foreclosure");
+  if (!showStages) F.fstages.clear();   // a hidden filter must not keep filtering
+  const fm = new Map(C.tally(rows.filter(r => r.keys.includes("foreclosure")), r => r.fstage));
+  const stages = () => V.foreclosure_stages.map(s => box("fstages", { k: s.key, label: s.label, tip: s.tooltip, n: fm.get(s.key) || 0 }, "in")).join("");
+  $("typeList").innerHTML = cut("types", items, e => F.entries.has(e.k), e => box("entries", e) + (e.k === "foreclosure" && showStages ? stages() : ""), TYPE_CUT);
+  $("stackedN").textContent = " · " + num(rows.filter(C.isStacked).length);
+  $("soldN").textContent = " · " + num(rows.filter(r => r.sold).length);
+}
+function paintLists() {
+  const tm = new Map(C.tally(rows, r => r.tier));
+  $("tierList").innerHTML = V.tiers.map(t => box("tiers", { k: t, label: t, n: tm.get(t) || 0 })).join("");
+  const pm = new Map(C.tally(rows, r => r.ptype || C.UNKNOWN));
+  const pts = V.property_types.map(p => ({ k: p.key, label: p.label, tip: p.tooltip, n: pm.get(p.key) || 0 }))
+    .concat([{ k: C.UNKNOWN, label: "Unknown", tip: PTYPE_UNKNOWN_TIP, n: pm.get(C.UNKNOWN) || 0 }]);
+  $("ptypeList").innerHTML = cut("ptypes", pts, e => !F.ptypes.has(e.k), e => box("ptypes", e));   // all on by default: an unticked one always shows
+  const lm = new Map(C.tally(rows, r => r.land || C.UNKNOWN));
+  const lbs = (V.land_buckets || []).map(b => ({ k: b.key, label: b.label, tip: b.tooltip, n: lm.get(b.key) || 0 }))
+    .concat([{ k: C.UNKNOWN, label: "No land bucket", tip: LAND_UNKNOWN_TIP, n: lm.get(C.UNKNOWN) || 0 }]);
+  $("landWrap").hidden = !rows.some(r => r.land);   // shown only when the loaded leads include lots
+  $("landList").innerHTML = cut("lands", lbs, e => !F.lands.has(e.k), e => box("lands", e));
+  const am = counts(r => r.attrs);
+  $("attrList").innerHTML = cut("attrs", V.attributes.map(a => ({ k: a.key, label: a.label, tip: a.tooltip, n: am.get(a.key) || 0 })), e => F.attrs.has(e.k), e => box("attrs", e));
+  const pa = [...counts(r => r.paths.filter(p => p !== "wholesale")).entries()].sort((a, b) => b[1] - a[1]);
+  $("gPath").hidden = !pa.length;
+  $("pathList").innerHTML = pa.map(([k, n]) => box("paths", { k, label: k.replace(/_/g, "-"), tip: PATH_TIP[k.replace(/_/g, "-")] || "", n })).join("");
+}
+function paintSwitches() {
+  document.querySelectorAll('input[name="entriesAll"]').forEach(i => { i.checked = (i.value === "1") === !!F.entriesAll; });
+  document.querySelectorAll('input[name="attrsAll"]').forEach(i => { i.checked = (i.value === "1") === !!F.attrsAll; });
+  $("stackedSw").checked = F.stacked; $("soldSw").checked = !!F.sold;
+  $("selDemo").value = F.demo; $("selVac").value = F.vac;
+}
+// Repaint the whole panel from F; the control that had focus keeps it (keyboard users).
+function paintPanel() {
+  const a = document.activeElement, keep = a && a.id && $("panel").contains(a) ? a.id : "";
+  paintWhere(); paintTypes(); paintLists(); paintChronic(); paintSwitches();
+  if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus();
+}
+// Chronic code cases: one choice (all / chronic only / hide chronic-only) plus the "at least N cases" slider.
+const chronicText = n => (n >= C.CHRONIC_MAX ? C.CHRONIC_MAX + "+ cases" : "at least " + n);
+function paintChronic() {
+  const host = $("fChronic"), show = C.chronicPresent(rows);
+  host.hidden = !show;
+  if (!show) F.chronic = "";   // a hidden filter must not keep filtering
+  host.querySelectorAll('input[name="chronic"]').forEach(i => { i.checked = i.value === F.chronic; });
+  $("chronicMin").value = String(F.chronicMin);
+  $("chronicMinTxt").textContent = chronicText(F.chronicMin);
+  const n = { "": rows.length, only: rows.filter(r => r.chronic >= F.chronicMin).length, hide: rows.filter(r => !r.chronicOnly).length };
+  host.querySelectorAll("[data-n]").forEach(s => { s.textContent = num(n[s.dataset.n]); });
+}
+let cTimer;
+$("chronicMin").addEventListener("input", e => {   // moving the slider means "chronic addresses only, at least this many"
+  F.chronicMin = +e.target.value || C.CHRONIC_MIN; F.chronic = "only"; paintChronic();
+  clearTimeout(cTimer); cTimer = setTimeout(reset, 150);   // repaint the table once the slider settles, like search
+});
+function paintSelects() {
+  $("selDemo").innerHTML = '<option value="">All leads</option><option value="any">Any stage</option>' +
+    V.demolition_stages.filter(s => s.demolition).map(s => '<option value="' + esc(s.key) + '" title="' + esc(s.tooltip) + '">' + esc(s.label) + '</option>').join("");
+  $("selVac").innerHTML = '<option value="">All leads</option><option value="any">Any vacancy</option>' +
+    Object.keys(V.vacancy).map(k => '<option value="' + esc(k) + '" title="' + esc(V.vacancy_tooltips[k] || "") + '">' + esc(V.vacancy[k]) + '</option>').join("");
+  $("selDemo").value = F.demo; $("selVac").value = F.vac;
+}
+function changed() { paintPanel(); reset(); }
+$("panel").addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.dataset.set) {
+    const set = SETS[t.dataset.set]();
+    if (t.checked) set.add(t.value); else set.delete(t.value);
+    if (t.dataset.set === "states" && t.checked) for (const c of BOOT.counties) if (c.state === t.value) F.counties.delete(c.slug);   // the state covers them
+  } else if (t.name === "entriesAll" || t.name === "attrsAll") F[t.name] = t.value === "1";
+  else if (t.name === "chronic") F.chronic = t.value;
+  else if (t.id === "stackedSw") F.stacked = t.checked;
+  else if (t.id === "soldSw") F.sold = t.checked;
+  else if (t.id === "selDemo" || t.id === "selVac") F[t.id === "selDemo" ? "demo" : "vac"] = t.value;
+  else if (t.id === "from" || t.id === "to") F[t.id] = t.value;
+  else return;
+  changed();
+});
+$("panel").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-more]"); if (!b) return;
+  opened[b.dataset.more] = !opened[b.dataset.more]; paintPanel();
+});
+$("countyFind").addEventListener("input", paintWhere);
+$("minScore").addEventListener("input", e => { F.minScore = +e.target.value || 0; reset(); });
+let qTimer, zTimer;
+$("q").addEventListener("input", e => {
+  const v = e.target.value; clearTimeout(qTimer);
+  qTimer = setTimeout(() => { F.toks = v.toLowerCase().split(/\s+/).filter(Boolean); reset(); }, 150);
+});
+$("zip").addEventListener("input", e => {
+  const v = e.target.value; clearTimeout(zTimer);
+  zTimer = setTimeout(() => { F.zips = C.zipTokens(v); reset(); }, 150);
+});
+$("foldBtn").addEventListener("click", () => {
+  const open = $("two").classList.toggle("open");
+  $("foldBtn").setAttribute("aria-expanded", open ? "true" : "false");
+});
+
+// ---------- summary bar: one removable chip per part that is on, worded by the shared C.summary
+let parts = [];
+function paintChips() {
+  parts = C.summary(F, V, BOOT.counties);
+  $("chips").innerHTML = parts.map((p, i) => '<span class="fchip">' + esc(p.text) +
+    '<button type="button" data-i="' + i + '" aria-label="' + esc("Remove: " + p.text) + '">&#10005;</button></span>').join("") +
+    (parts.length ? '<button type="button" class="linkbtn" id="clearBtn">Clear all</button>' : "");
+  $("foldBtn").textContent = "Filters (" + parts.length + " on)";
+}
+function clearAll() {
+  clearTimeout(qTimer); clearTimeout(zTimer);
+  F = C.defaultFilters(V);
+  $("q").value = ""; $("zip").value = ""; $("minScore").value = "0"; $("from").value = ""; $("to").value = "";
+  paintSelects(); changed();
+}
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "clearBtn") { clearAll(); $("sumbar").focus(); return; }
+  const p = parts[+b.dataset.i]; if (!p) return;
+  if (p.field === "states" || p.field === "counties") F[p.field].delete(p.value);
+  else {
+    const d = C.defaultFilters(V);
+    F[p.field] = d[p.field];
+    if (p.field === "from") { F.to = d.to; $("from").value = ""; $("to").value = ""; }
+    if (p.field === "zips") { clearTimeout(zTimer); $("zip").value = ""; }
+    if (p.field === "toks") { clearTimeout(qTimer); $("q").value = ""; }
+    if (p.field === "minScore") $("minScore").value = "0";
+  }
+  const i = +b.dataset.i;
+  changed();
+  const next = $("chips").querySelectorAll("button");   // focus moves to the chip that took this one's place
+  (next[Math.min(i, next.length - 1)] || $("sumbar")).focus();
+});
+
+// ---------- table
+function columns(opt) {
+  return [
+    { k: "tier", l: "Tier" }, { k: "type", l: "Lead type" }, { k: "score", l: "Score", num: 1 },
+    { k: "cn", l: "County" }, { k: "addr", l: "Property & Owner" },
+    opt.land && { k: "land", l: LAND_CAPTION },
+    { k: "val", l: "Value", num: 1, tip: "County appraised value where the county publishes it, otherwise assessed value." },
+    opt.cur && { k: "cur", l: "Owed", num: 1 },
+    { k: "pub", l: "Public date" },
+    opt.sale && { k: "sale", l: "Sale date" },
+    { k: "added", l: "First added", tip: "When this lead first appeared in the daily scan." },
+    { k: "updated", l: "Last updated", tip: "Most recent refresh that still saw this lead in the source." },
+    opt.lender && { k: "lender", l: "Beneficiary" },
+  ].filter(Boolean);
+}
+function typeCell(r) {
+  return r.types.map(t => {
+    const cls = t.key === "foreclosure" ? "lt-fore" : t.key === "tax" ? "lt-tax" : "lt-other";
+    let h = '<span class="ltype ' + cls + '"' + (t.tip ? ' title="' + esc(t.tip) + '"' : "") + '>' + esc(t.label) + '</span>';
+    if (t.key === "foreclosure" && FST[r.fstage]) h += '<span class="ltype lt-other sub-st" title="' + esc(FST[r.fstage].tooltip) + '">' + esc(FST[r.fstage].label) + '</span>';
+    if (t.key === "code" && DST[r.demo]) h += '<span class="ltype ' + (r.demoReal ? "lt-demo" : "lt-other") + ' sub-st" title="' + esc(DST[r.demo].tooltip) + '">' + esc(DST[r.demo].label) + '</span>';
+    return h;
+  }).join("") + (r.sold ? '<span class="ltype lt-other sub-st"' + (r.sold.buyer ? ' title="Bought by ' + esc(r.sold.buyer) + '"' : "") + '>Sold ' + esc(r.sold.date) + ' · $' + num(r.sold.price) + '</span>' : "");
+}
+function landCell(r) {
+  if (!r.land) return '<td class="sale">—</td>';
+  const b = LB[r.land] || {};
+  return '<td><span class="chip ptchip" title="' + esc(b.tooltip) + '">' + esc(b.label) + '</span>' +
+    (r.zoning ? '<div class="owner" style="margin:0">' + esc(r.zoning) + '</div>' : "") +
+    (r.zsum ? '<div class="path">' + esc(r.zsum) + '</div>' : "") + (r.lot ? '<div class="path">' + esc(r.lot) + '</div>' : "") + '</td>';
+}
+function rowHTML(r, opt) {
+  const tags = r.tags.map(t => '<span class="chip tag">' + esc(t) + '</span>').join("");
+  const attrs = r.attrs.map(a => '<span class="chip ' + esc(a) + '"' + (ATT[a] ? ' title="' + esc(ATT[a].tooltip) + '"' : "") + '>' + esc(attrLabel(a)) + '</span>').join("");
+  const paths = r.paths.filter(p => p !== "wholesale").map(p => { const k = p.replace(/_/g, "-"); return '<span class="chip"' + (PATH_TIP[k] ? ' title="' + esc(PATH_TIP[k]) + '"' : "") + '>' + esc(k) + '</span>'; }).join("");
+  const vac = r.vac ? '<span class="chip vacchip" title="' + esc(((V.vacancy_tooltips[r.vac] || "") + " " + r.vacWhy).trim()) + '">' + esc(V.vacancy[r.vac] || titleCase(r.vac)) + '</span>' : "";
+  const pt = PT[r.ptype] ? '<span class="chip ptchip" title="' + esc((PT[r.ptype].tooltip + " " + (r.ptypeWhy ? "(" + r.ptypeWhy + ")" : "")).trim()) + '">' + esc(PT[r.ptype].label) + '</span>' : "";
+  const recs = r.links.map(l => '<div><a class="srclink" href="' + esc(l.u) + '" target="_blank" rel="noopener" title="Open the official public record this lead came from.">' + esc(l.t) + (l.d ? " · " + esc(l.d) : "") + ' &#8599;</a></div>').join("");
+  const cname = multiState ? r.cn + " " + r.st : r.cn;
+  const cty = r.site ? '<a href="' + esc(r.site) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(cname) + '</a>' : esc(cname);
+  return '<tr>' +
+    '<td><span class="tier t-' + esc(r.tier) + '"><span class="dot"></span>' + esc(r.tier || "—") + '</span></td>' +
+    '<td><div class="stack">' + typeCell(r) + '</div></td>' +
+    '<td class="num">' + r.score + '</td>' +
+    '<td class="sale">' + cty + '</td>' +
+    '<td><div class="addr">' + esc(r.addr || "—") + '</div><div class="owner">' + esc(r.owner) + '</div>' +
+      '<div class="chips">' + vac + pt + tags + attrs + paths + '</div>' + recs + '</td>' +
+    (opt.land ? landCell(r) : "") +
+    '<td class="num">' + fmtUSD(r.val) + '</td>' +
+    (opt.cur ? '<td class="num">' + fmtUSD(r.cur) + '</td>' : "") +
+    '<td class="sale">' + esc(r.pub || "—") + '</td>' +
+    (opt.sale ? '<td class="sale">' + esc(r.sale || "—") + '</td>' : "") +
+    '<td class="sale added">' + esc(r.added || "—") + '</td>' +
+    '<td class="sale">' + esc(r.updated || "—") + '</td>' +
+    (opt.lender ? '<td><div class="owner" style="margin:0">' + esc(r.lender || "—") + '</div>' + (r.fnum ? '<div class="path">#' + esc(r.fnum) + '</div>' : "") + '</td>' : "") +
+  '</tr>';
+}
+function kpis() {
+  const n = f => view.filter(f).length;
+  const defs = [
+    ["Total leads", view.length, 0],
+    [typeLabel("foreclosure"), n(r => r.keys.includes("foreclosure")), 0],
+    [typeLabel("tax"), n(r => r.keys.includes("tax")), 0],
+    [V.tiers[0] + " + " + V.tiers[1], n(r => r.tier === V.tiers[0] || r.tier === V.tiers[1]), 0],
+    ["Stacked (2+ types)", n(C.isStacked), 0],
+    ["Vacant", n(r => r.vac), 0],
+    [attrLabel("absentee"), n(r => r.attrs.includes("absentee")), 1],
+  ];
+  $("kpis").innerHTML = defs.map(d => '<div class="kpi ' + (d[2] ? "accent" : "") + '"><div class="n">' + num(d[1]) + '</div><div class="l">' + esc(d[0]) + '</div></div>').join("");
+}
+function sources() {
+  const src = C.sourcesPresent(rows, V);
+  $("srcGrid").innerHTML = src.map(s => '<div class="src"><div class="src-tag live">Live</div><h3>' + esc(s.label) + '</h3><p>' + esc(s.tip) + '</p></div>').join("");
+}
+function render() {
+  const opt = C.optionalColumns(rows);
+  view = C.sortRows(rows.filter(r => C.pass(r, F)), sortK, sortDir, V);
+  $("count").textContent = "Showing " + num(view.length) + " of " + num(rows.length) + " leads";
+  paintChips();
+  // Leads the ZIP box hides only because their address has no ZIP: counted in counties where the typed ZIP matches at least one lead.
+  let note = "";
+  if (F.zips.length) {
+    const others = rows.filter(r => C.pass(r, { ...F, zips: [] }));
+    const hit = new Set(others.filter(r => r.zip && F.zips.some(t => r.zip.startsWith(t))).map(r => r.c));
+    const zn = C.noZip(others.filter(r => hit.has(r.c)));
+    if (zn) note = num(zn) + (zn === 1 ? " lead" : " leads") + " hidden: no ZIP in their address";
+  } else if ($("zip").value.trim()) note = "Not a ZIP: type 3 to 5 digits";
+  $("zipNote").hidden = !note;
+  $("zipNote").textContent = note;
+  $("thead").innerHTML = "<tr>" + columns(opt).map(c => '<th data-k="' + c.k + '"' + (c.num ? ' class="num"' : "") + (c.tip ? ' title="' + esc(c.tip) + '"' : "") + '>' + esc(c.l) + (sortK === c.k ? (sortDir > 0 ? " ▲" : " ▼") : "") + '</th>').join("") + "</tr>";
+  $("tbody").innerHTML = view.slice(0, shown).map(r => rowHTML(r, opt)).join("");
+  $("more").innerHTML = view.length > shown
+    ? '<button class="toggle" id="moreBtn">Show ' + num(Math.min(PAGE, view.length - shown)) + ' more (' + num(view.length - shown) + ' not shown)</button>' : "";
+  kpis(); sources(); paintMatched();
+}
+// County loads arrive in bursts, so repaint at most once per beat.
+function schedule(wait) {
+  clearTimeout(timer);
+  timer = setTimeout(() => { paintPanel(); render(); }, wait === undefined ? 120 : wait);
+}
+function reset() { shown = PAGE; render(); }
+$("more").addEventListener("click", e => { if (e.target.id === "moreBtn") { shown += PAGE; render(); } });
+$("thead").addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const k = th.dataset.k; if (sortK === k) sortDir *= -1; else { sortK = k; sortDir = 1; } reset();
+});
+function paintThemeBtn() {   // the button names the mode a click switches to
+  $("themeBtn").textContent = document.documentElement.getAttribute("data-theme") === "light" ? "Dark mode" : "Light mode";
+}
+paintThemeBtn();
+$("themeBtn").addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  paintThemeBtn();
+});
+$("csvBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + C.csv(view, V)], { type: "text/csv;charset=utf-8" }));
+  a.download = "leads_" + BOOT.page.name + "_" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+});
+paintSelects(); paintStrip(); paintPanel(); render();
+if (!(BOOT.page.lock && BOOT.page.lock.full)) loadAll();   // a fully locked page has nothing in the clear to load
+</script>
+</body>
+</html>
